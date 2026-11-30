@@ -87,16 +87,131 @@
             <strong>0</strong>
           </div>
         </div>
-      <section id="sites" class="view-section" style="display:none;">
-  <h2>Sites Management</h2>
-  <p>Manage your hotspot sites and locations.</p>
-  <div id="sites-list"></div>
+     <section id="sites" class="view-section" style="display:none;">
+  <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+    <div>
+      <h2>Sites Management</h2>
+      <p>Manage your hotspot sites and locations.</p>
+    </div>
+    <button type="button" id="toggle-site-form-btn" class="btn-primary">+ New Site</button>
+  </div>
+
+  <!-- Add / Edit Site Form -->
+  <form id="site-form" style="display:none; background:#141c2f; padding:16px; border-radius:10px; margin-bottom:20px;">
+    <h3 id="site-form-title" style="margin-top:0;">Add New Site</h3>
+    <input type="hidden" id="site-edit-index" />
+
+    <div style="display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));">
+      <div>
+        <label for="site-name" style="display:block; margin-bottom:4px;">Site Name</label>
+        <input type="text" id="site-name" placeholder="e.g. FastAccess_YMCA" required style="width:100%; padding:8px; border-radius:6px;" />
+      </div>
+      <div>
+        <label for="site-region" style="display:block; margin-bottom:4px;">Region</label>
+        <input type="text" id="site-region" value="Tanzania" required style="width:100%; padding:8px; border-radius:6px;" />
+      </div>
+      <div>
+        <label for="site-timezone" style="display:block; margin-bottom:4px;">Timezone</label>
+        <input type="text" id="site-timezone" value="Africa/Dar_es_Salaam" style="width:100%; padding:8px; border-radius:6px;" />
+      </div>
+      <div>
+        <label for="site-status" style="display:block; margin-bottom:4px;">Status</label>
+        <select id="site-status" style="width:100%; padding:8px; border-radius:6px;">
+          <option value="active" selected>active</option>
+          <option value="inactive">inactive</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:14px; display:flex; gap:10px;">
+      <button type="submit" class="btn-primary">Save Site</button>
+      <button type="button" id="cancel-site-form-btn">Cancel</button>
+    </div>
+  </form>
+
+  <!-- Sites List & Selected Site Details -->
+  <div style="display:grid; gap:16px; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));">
+    <div>
+      <h3>All Sites (<span id="sites-count">0</span>)</h3>
+      <div id="sites-list"></div>
+    </div>
+
+    <div id="site-details-card" style="background:#141c2f; padding:16px; border-radius:10px;">
+      <p style="opacity:0.75;">Select a site from the list to view its details.</p>
+    </div>
+  </div>
 </section>
 
 <section id="devices" class="view-section" style="display:none;">
-  <h2>Devices</h2>
-  <p>Manage your connected routers and access points.</p>
-  <div id="devices-list"></div>
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+    <div>
+      <h2>Devices</h2>
+      <p>Manage your Wi-Fi devices and subscriptions.</p>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" id="refresh-devices-btn">Refresh</button>
+      <button type="button" id="toggle-device-form-btn" class="btn-primary">+ Add Device</button>
+    </div>
+  </div>
+
+  <!-- Add / Edit Device Form -->
+  <form id="device-form" style="display:none; background:#141c2f; padding:16px; border-radius:10px; margin-bottom:20px;">
+    <h3 id="device-form-title" style="margin-top:0;">Add Router or Access Point</h3>
+    <input type="hidden" id="device-edit-index" />
+
+    <div style="display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));">
+      <div>
+        <label for="device-mac" style="display:block; margin-bottom:4px;">Device Name / MAC</label>
+        <input type="text" id="device-mac" placeholder="e.g. 98-BA-5F-75-A1-82" required style="width:100%; padding:8px; border-radius:6px;" />
+      </div>
+      <div>
+        <label for="device-type" style="display:block; margin-bottom:4px;">Type</label>
+        <select id="device-type" style="width:100%; padding:8px; border-radius:6px;">
+          <option value="Router">Router</option>
+          <option value="Ap">Ap</option>
+        </select>
+      </div>
+      <div>
+        <label for="device-status" style="display:block; margin-bottom:4px;">Status</label>
+        <select id="device-status" style="width:100%; padding:8px; border-radius:6px;">
+          <option value="Online" selected>Online</option>
+          <option value="Offline">Offline</option>
+        </select>
+      </div>
+      <div>
+        <label for="device-billing" style="display:block; margin-bottom:4px;">Billing</label>
+        <select id="device-billing" style="width:100%; padding:8px; border-radius:6px;">
+          <option value="Billing active" selected>Billing active</option>
+          <option value="Payment due">Payment due</option>
+        </select>
+      </div>
+      <div>
+        <label for="device-site" style="display:block; margin-bottom:4px;">Assigned Site</label>
+        <input type="text" id="device-site" value="FastAccess_YMCA" style="width:100%; padding:8px; border-radius:6px;" />
+      </div>
+    </div>
+
+    <div style="margin-top:14px; display:flex; gap:10px;">
+      <button type="submit" class="btn-primary">Save Device</button>
+      <button type="button" id="cancel-device-form-btn">Cancel</button>
+    </div>
+  </form>
+
+  <!-- Devices Table / Cards -->
+  <div style="background:#141c2f; padding:16px; border-radius:10px; overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse; text-align:left;">
+      <thead>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.12);">
+          <th style="padding:10px;">Device</th>
+          <th style="padding:10px;">Type</th>
+          <th style="padding:10px;">Status</th>
+          <th style="padding:10px;">Billing</th>
+          <th style="padding:10px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="devices-table-body"></tbody>
+    </table>
+  </div>
 </section>
     </main>
   </div>
@@ -130,6 +245,285 @@
     }
 
     loadDashboard();
+const STORAGE_KEY_SITES = "wifi_portal_sites_v1";
+
+function getSites() {
+  const saved = localStorage.getItem(STORAGE_KEY_SITES);
+  if (saved) return JSON.parse(saved);
+  const initial = [
+    {
+      id: "6a1580512d90810d6e644498",
+      name: "FastAccess_YMCA",
+      region: "Tanzania",
+      timezone: "Africa/Dar_es_Salaam",
+      status: "active"
+    }
+  ];
+  localStorage.setItem(STORAGE_KEY_SITES, JSON.stringify(initial));
+  return initial;
+}
+
+function saveSites(sites) {
+  localStorage.setItem(STORAGE_KEY_SITES, JSON.stringify(sites));
+}
+
+let selectedSiteIndex = 0;
+
+function renderSites() {
+  const sites = getSites();
+  const listEl = document.getElementById("sites-list");
+  const countEl = document.getElementById("sites-count");
+  const detailsEl = document.getElementById("site-details-card");
+  if (!listEl || !countEl || !detailsEl) return;
+
+  countEl.textContent = sites.length;
+  listEl.innerHTML = "";
+
+  if (sites.length === 0) {
+    listEl.innerHTML = "<p>No sites yet. Click <strong>+ New Site</strong> to add one.</p>";
+    detailsEl.innerHTML = "<p>No site selected.</p>";
+    return;
+  }
+
+  if (selectedSiteIndex >= sites.length) selectedSiteIndex = 0;
+
+  sites.forEach((site, idx) => {
+    const item = document.createElement("div");
+    item.style.cssText =
+      "padding:12px; border-radius:8px; margin-bottom:10px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; background:" +
+      (idx === selectedSiteIndex ? "#1e2d4a" : "#141c2f");
+    item.innerHTML = `
+      <div>
+        <strong>${site.name}</strong><br />
+        <small>${site.region}</small>
+      </div>
+      <span>${site.status} &gt;</span>
+    `;
+    item.addEventListener("click", () => {
+      selectedSiteIndex = idx;
+      renderSites();
+    });
+    listEl.appendChild(item);
+  });
+
+  const activeSite = sites[selectedSiteIndex];
+  detailsEl.innerHTML = `
+    <h3 style="margin-top:0;">${activeSite.name}</h3>
+    <p><small>Site ID: ${activeSite.id}</small></p>
+    <p><strong>Status:</strong> ${activeSite.status}</p>
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <button type="button" id="edit-site-btn">Edit</button>
+      <button type="button" id="delete-site-btn">Delete</button>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div style="background:#0d1322; padding:10px; border-radius:8px;">
+        <small>Region</small>
+        <div><strong>${activeSite.region}</strong></div>
+      </div>
+      <div style="background:#0d1322; padding:10px; border-radius:8px;">
+        <small>Timezone</small>
+        <div><strong>${activeSite.timezone || "N/A"}</strong></div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("edit-site-btn").addEventListener("click", () => {
+    document.getElementById("site-form-title").textContent = "Edit Site";
+    document.getElementById("site-edit-index").value = selectedSiteIndex;
+    document.getElementById("site-name").value = activeSite.name;
+    document.getElementById("site-region").value = activeSite.region;
+    document.getElementById("site-timezone").value = activeSite.timezone || "";
+    document.getElementById("site-status").value = activeSite.status;
+    document.getElementById("site-form").style.display = "block";
+  });
+
+  document.getElementById("delete-site-btn").addEventListener("click", () => {
+    const updated = getSites().filter((_, i) => i !== selectedSiteIndex);
+    saveSites(updated);
+    selectedSiteIndex = 0;
+    renderSites();
+  });
+}
+
+document.getElementById("toggle-site-form-btn")?.addEventListener("click", () => {
+  document.getElementById("site-form-title").textContent = "Add New Site";
+  document.getElementById("site-edit-index").value = "";
+  document.getElementById("site-name").value = "";
+  document.getElementById("site-region").value = "Tanzania";
+  document.getElementById("site-timezone").value = "Africa/Dar_es_Salaam";
+  document.getElementById("site-status").value = "active";
+  document.getElementById("site-form").style.display = "block";
+});
+
+document.getElementById("cancel-site-form-btn")?.addEventListener("click", () => {
+  document.getElementById("site-form").style.display = "none";
+});
+
+document.getElementById("site-form")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const sites = getSites();
+  const editIdx = document.getElementById("site-edit-index").value;
+  const siteData = {
+    id: editIdx !== "" ? sites[Number(editIdx)].id : crypto.randomUUID().replace(/-/g, "").slice(0, 24),
+    name: document.getElementById("site-name").value.trim(),
+    region: document.getElementById("site-region").value.trim(),
+    timezone: document.getElementById("site-timezone").value.trim() || "N/A",
+    status: document.getElementById("site-status").value
+  };
+
+  if (editIdx !== "") {
+    sites[Number(editIdx)] = siteData;
+    selectedSiteIndex = Number(editIdx);
+  } else {
+    sites.push(siteData);
+    selectedSiteIndex = sites.length - 1;
+  }
+
+  saveSites(sites);
+  document.getElementById("site-form").style.display = "none";
+  renderSites();
+});
+
+renderSites();
+const STORAGE_KEY_DEVICES = "wifi_portal_devices_v1";
+
+function getDevices() {
+  const saved = localStorage.getItem(STORAGE_KEY_DEVICES);
+  if (saved) return JSON.parse(saved);
+  const initial = [
+    {
+      mac: "98-BA-5F-75-A1-82",
+      type: "Ap",
+      status: "Online",
+      billing: "Billing active",
+      site: "FastAccess_YMCA"
+    }
+  ];
+  localStorage.setItem(STORAGE_KEY_DEVICES, JSON.stringify(initial));
+  return initial;
+}
+
+function saveDevices(devices) {
+  localStorage.setItem(STORAGE_KEY_DEVICES, JSON.stringify(devices));
+}
+
+function renderDevices() {
+  const devices = getDevices();
+  const tbody = document.getElementById("devices-table-body");
+  if (!tbody) return;
+
+  tbody.innerHTML = "";
+  if (devices.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="padding:12px;">No devices added yet. Click <strong>+ Add Device</strong> to add a router or AP.</td></tr>';
+    return;
+  }
+
+  devices.forEach((dev, idx) => {
+    const isOnline = dev.status === "Online";
+    const row = document.createElement("tr");
+    row.style.borderBottom = "1px solid rgba(255,255,255,0.08)";
+    row.innerHTML = `
+      <td style="padding:10px;">
+        <strong>${dev.mac}</strong><br />
+        <small>${dev.site || "Unassigned"}</small>
+      </td>
+      <td style="padding:10px;">${dev.type}</td>
+      <td style="padding:10px;">
+        <span style="padding:4px 10px; border-radius:999px; font-weight:600; background:${isOnline ? "rgba(34,197,94,0.18)" : "rgba(239,68,68,0.18)"}; color:${isOnline ? "#4ade80" : "#f87171"};">
+          ${dev.status}
+        </span>
+      </td>
+      <td style="padding:10px;">
+        <strong>${dev.billing}</strong><br />
+        <small>${dev.billing === "Billing active" ? "Service available" : "Check subscription"}</small>
+      </td>
+      <td style="padding:10px; display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="toggle-online-btn" data-idx="${idx}">${isOnline ? "Set Offline" : "Set Online"}</button>
+        <button type="button" class="edit-dev-btn" data-idx="${idx}">Edit</button>
+        <button type="button" class="del-dev-btn" data-idx="${idx}">Delete</button>
+      </td>
+    `;
+    tbody.appendChild(row);
+  });
+
+  tbody.querySelectorAll(".toggle-online-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.idx);
+      const list = getDevices();
+      list[idx].status = list[idx].status === "Online" ? "Offline" : "Online";
+      saveDevices(list);
+      renderDevices();
+    });
+  });
+
+  tbody.querySelectorAll(".edit-dev-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.idx);
+      const dev = getDevices()[idx];
+      document.getElementById("device-form-title").textContent = "Edit Device";
+      document.getElementById("device-edit-index").value = idx;
+      document.getElementById("device-mac").value = dev.mac;
+      document.getElementById("device-type").value = dev.type;
+      document.getElementById("device-status").value = dev.status;
+      document.getElementById("device-billing").value = dev.billing;
+      document.getElementById("device-site").value = dev.site || "";
+      document.getElementById("device-form").style.display = "block";
+    });
+  });
+
+  tbody.querySelectorAll(".del-dev-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.idx);
+      saveDevices(getDevices().filter((_, i) => i !== idx));
+      renderDevices();
+    });
+  });
+}
+
+document.getElementById("toggle-device-form-btn")?.addEventListener("click", () => {
+  const defaultSite = getSites()[0]?.name || "FastAccess_YMCA";
+  document.getElementById("device-form-title").textContent = "Add Router or Access Point";
+  document.getElementById("device-edit-index").value = "";
+  document.getElementById("device-mac").value = "";
+  document.getElementById("device-type").value = "Router";
+  document.getElementById("device-status").value = "Online";
+  document.getElementById("device-billing").value = "Billing active";
+  document.getElementById("device-site").value = defaultSite;
+  document.getElementById("device-form").style.display = "block";
+});
+
+document.getElementById("cancel-device-form-btn")?.addEventListener("click", () => {
+  document.getElementById("device-form").style.display = "none";
+});
+
+document.getElementById("refresh-devices-btn")?.addEventListener("click", () => {
+  renderDevices();
+});
+
+document.getElementById("device-form")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const list = getDevices();
+  const editIdx = document.getElementById("device-edit-index").value;
+  const item = {
+    mac: document.getElementById("device-mac").value.trim(),
+    type: document.getElementById("device-type").value,
+    status: document.getElementById("device-status").value,
+    billing: document.getElementById("device-billing").value,
+    site: document.getElementById("device-site").value.trim()
+  };
+
+  if (editIdx !== "") {
+    list[Number(editIdx)] = item;
+  } else {
+    list.push(item);
+  }
+
+  saveDevices(list);
+  document.getElementById("device-form").style.display = "none";
+  renderDevices();
+});
+
+renderDevices();
     document.querySelectorAll('.nav-item[data-section]').forEach((link) => {
   link.addEventListener('click', (e) => {
     e.preventDefault();

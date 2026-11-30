@@ -1,0 +1,4 @@
+node_modules/
+wifi.db
+wifi.db-wal
+wifi.db-shm

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wi-Fi Manager — Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <h2>DTB<span class="badge">CLOUD</span></h2>
+      </div>
+
+      <nav class="nav-links">
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="#">Sites</a>
+        <a href="#">Wireless Networks</a>
+        <a href="#">Support Tickets</a>
+        <a href="#">Devices</a>
+        <a href="#">Bundles</a>
+        <a href="portal.html" target="_blank">Portal Preview ↗</a>
+        <a href="#">Business Intelligence</a>
+        <a href="#">Revenue</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p class="user-name">Admin Account</p>
+        <a href="index.html" class="logout-link">Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="main-content">
+      <header class="topbar">
+        <h1>Dashboard</h1>
+        <span class="server-pill">Controller S3 • Live</span>
+      </header>
+
+      <!-- Top Summary Stat Cards -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Active Sites</span>
+          <strong class="stat-value">1</strong>
+          <span class="stat-sub">1 controller server</span>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-label">Billed Devices</span>
+          <strong class="stat-value">1</strong>
+          <span class="stat-sub">1 active • 0 payment due</span>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-label">Active Clients</span>
+          <strong id="active-clients" class="stat-value">0</strong>
+          <span class="stat-sub">0 awaiting authorization</span>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-label">Available Balance</span>
+          <strong id="total-revenue" class="stat-value">0 TZS</strong>
+          <span class="stat-sub">Withdrawable from Revenue</span>
+        </div>
+      </section>
+
+      <!-- Connection Recovery Banner -->
+      <section class="recovery-panel">
+        <div>
+          <span class="panel-tag">CONNECTION RECOVERY</span>
+          <h3>Paid sessions stay recoverable</h3>
+          <p>
+            Customers who already paid remain visible here until authorization succeeds.
+          </p>
+        </div>
+
+        <div class="counters">
+          <div class="counter active-box">
+            <span>ACTIVE</span>
+            <strong id="counter-active">0</strong>
+          </div>
+          <div class="counter pending-box">
+            <span>PENDING</span>
+            <strong>0</strong>
+          </div>
+          <div class="counter failed-box">
+            <span>FAILED</span>
+            <strong>0</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Panels -->
+      <section class="bottom-grid">
+        <div class="data-panel">
+          <h3>Pending Authorizations</h3>
+          <p class="empty-state">No pending authorizations right now.</p>
+        </div>
+
+        <div class="data-panel">
+          <h3>Active Connections (<span id="list-count">0</span>)</h3>
+          <ul id="client-list" class="client-list"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    async function loadDashboard() {
+      const response = await fetch("/api/dashboard");
+      const data = await response.json();
+
+      document.getElementById("active-clients").textContent = data.activeClients;
+      document.getElementById("counter-active").textContent = data.activeClients;
+      document.getElementById("list-count").textContent = data.activeClients;
+      document.getElementById("total-revenue").textContent =
+        data.totalRevenue.toLocaleString() + " TZS";
+
+      const list = document.getElementById("client-list");
+      list.innerHTML = "";
+
+     data.sessions.forEach((session) => {
+        const expiryText = session.expires_at
+          ? new Date(session.expires_at).toLocaleString()
+          : "N/A";
+
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <span><strong>${session.ip}</strong> (${session.phone}) • MAC: ${session.client_mac || "N/A"}</span>
+          <span>${session.bundle} • Expires: ${expiryText}</span>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wi-Fi Hotspot Portal</title>
+  <link rel="stylesheet" href="portal.css" />
+</head>
+<body>
+  <main class="portal-container">
+    <header class="portal-header">
+      <h1>Connect to Wi-Fi</h1>
+      <p>Choose a bundle and pay via Mobile Money</p>
+    </header>
+
+    <form id="payment-form">
+      <!-- 1. Bundle Selection -->
+      <section class="section">
+        <span class="section-title">1. Select Bundle</span>
+        <div class="bundle-grid">
+          <label class="bundle-card">
+            <input type="radio" name="bundle" value="1,000 TZS (24 Hours)" />
+            <div class="bundle-info">
+              <span class="duration">24 Hours</span>
+              <span class="price">1,000 TZS</span>
+            </div>
+          </label>
+
+          <label class="bundle-card">
+            <input type="radio" name="bundle" value="7,000 TZS (1 Week)" checked />
+            <div class="bundle-info">
+              <span class="duration">1 Week</span>
+              <span class="price">7,000 TZS</span>
+            </div>
+          </label>
+
+          <label class="bundle-card">
+            <input type="radio" name="bundle" value="25,000 TZS (1 Month)" />
+            <div class="bundle-info">
+              <span class="duration">1 Month</span>
+              <span class="price">25,000 TZS</span>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <!-- 2. Payment Details -->
+      <section class="section">
+        <span class="section-title">2. Payment Details</span>
+
+        <label for="phone">Phone Number</label>
+        <input
+          id="phone"
+          type="tel"
+          placeholder="0712 345 678"
+          required
+        />
+
+        <label for="provider">Payment Method</label>
+        <select id="provider" required>
+          <option value="Airtel Money">Airtel Money</option>
+          <option value="Mixx by Yas (Tigo Pesa)">Mixx by Yas (Tigo Pesa)</option>
+          <option value="M-Pesa (Vodacom)">M-Pesa (Vodacom)</option>
+          <option value="HaloPesa">HaloPesa</option>
+        </select>
+      </section>
+
+      <button type="submit" class="pay-btn">Pay & Connect</button>
+      <p id="status-msg" class="status-msg"></p>
+    </form>
+  </main>
+
+  <script src="portal.js"></script>
+</body>
+</html>

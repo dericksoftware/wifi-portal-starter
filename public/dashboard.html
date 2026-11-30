@@ -213,6 +213,151 @@
     </table>
   </div>
 </section>
+<section id="revenue" class="view-section" style="display:none;">
+  <!-- Revenue Centre Header -->
+  <div style="background:#141c2f; padding:20px; border-radius:12px; margin-bottom:18px; border:1px solid rgba(255,255,255,0.08);">
+    <span style="display:inline-block; padding:4px 10px; border-radius:999px; font-size:0.8rem; background:rgba(255,255,255,0.08); margin-bottom:10px;">
+      ✉ Revenue centre
+    </span>
+    <h2 style="margin:0 0 8px;">Turn every connection into momentum.</h2>
+    <p style="margin:0 0 16px; opacity:0.85;">
+      Track what you have earned, what is ready to withdraw, and what is happening with every payout request.
+    </p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button type="button" id="refresh-revenue-btn">↻ Refresh</button>
+      <button type="button" id="toggle-withdraw-form-btn" class="btn-primary">↓ Request withdrawal</button>
+    </div>
+  </div>
+
+  <!-- Request Withdrawal Form -->
+  <form id="withdraw-form" style="display:none; background:#141c2f; padding:16px; border-radius:12px; margin-bottom:18px; border:1px solid rgba(56,189,248,0.25);">
+    <h3 style="margin-top:0;">Request Payout Withdrawal</h3>
+    <div style="display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));">
+      <div>
+        <label for="withdraw-amount" style="display:block; margin-bottom:4px;">Amount (TZS)</label>
+        <input type="number" id="withdraw-amount" min="500" step="100" required style="width:100%; padding:8px; border-radius:6px;" />
+      </div>
+      <div>
+        <label for="withdraw-account" style="display:block; margin-bottom:4px;">Account / Reference</label>
+        <input type="text" id="withdraw-account" value="CRDB • 0152000TV8F00" required style="width:100%; padding:8px; border-radius:6px;" />
+      </div>
+    </div>
+    <div style="margin-top:12px; display:flex; gap:10px;">
+      <button type="submit" class="btn-primary">Submit Withdrawal</button>
+      <button type="button" id="cancel-withdraw-form-btn">Cancel</button>
+    </div>
+  </form>
+
+  <!-- Summary Cards -->
+  <div style="display:grid; gap:14px; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); margin-bottom:20px;">
+    <div style="background:#141c2f; padding:16px; border-radius:12px;">
+      <small style="opacity:0.75;">TOTAL EARNED</small>
+      <div id="rev-total-earned" style="font-size:1.5rem; font-weight:700; margin:6px 0;">987,988.00 TZS</div>
+      <small style="opacity:0.75;">Lifetime connection earnings</small>
+    </div>
+
+    <div style="background:#141c2f; padding:16px; border-radius:12px;">
+      <small style="opacity:0.75;">AVAILABLE NOW</small>
+      <div id="rev-available-now" style="font-size:1.5rem; font-weight:700; margin:6px 0; color:#4ade80;">48,044.00 TZS</div>
+      <small style="opacity:0.75;">Ready for a withdrawal request</small>
+    </div>
+
+    <div style="background:#141c2f; padding:16px; border-radius:12px;">
+      <small style="opacity:0.75;">TOTAL WITHDRAWN</small>
+      <div id="rev-total-withdrawn" style="font-size:1.5rem; font-weight:700; margin:6px 0; color:#a78bfa;">939,944.00 TZS</div>
+      <small style="opacity:0.75;">Completed payouts</small>
+    </div>
+  </div>
+
+  <!-- Payout Centre / Withdrawal Activity -->
+  <div style="background:#141c2f; padding:18px; border-radius:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+      <div>
+        <small style="opacity:0.75;">PAYOUT CENTRE</small>
+        <h3 style="margin:2px 0 4px;">Withdrawal activity</h3>
+        <p style="margin:0; font-size:0.9rem; opacity:0.8;">Delete old already-withdrawn transactions here to keep your history clean.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="refresh-activity-btn">↻ Refresh activity</button>
+        <button type="button" id="delete-completed-btn">Delete all completed</button>
+      </div>
+    </div>
+
+    <div id="withdrawal-activity-list" style="display:grid; gap:12px;"></div>
+  </div>
+</section>
+<section id="bundles" class="view-section" style="display:none;">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+    <div>
+      <h2>Internet Bundles</h2>
+      <p>Configure your hotspot packages and pricing.</p>
+    </div>
+    <button type="button" id="toggle-bundle-form-btn" class="btn-primary">+ Create Bundle</button>
+  </div>
+
+  <!-- Bundle Configuration Tips -->
+  <div style="background:#141c2f; padding:14px 16px; border-radius:10px; margin-bottom:18px; border:1px solid rgba(255,255,255,0.08);">
+    <strong>Bundle Configuration Tips</strong>
+    <p style="margin:6px 0 0; opacity:0.85;">
+      Create packages that match your customer needs. A speed limit is applied individually to each new paid customer on that bundle. Limits are optional—empty means no speed change.
+    </p>
+  </div>
+
+  <!-- Create / Edit Bundle Form -->
+  <form id="bundle-form" style="display:none; background:#141c2f; padding:18px; border-radius:12px; margin-bottom:20px; border:1px solid rgba(56,189,248,0.25);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 id="bundle-form-title" style="margin:0;">Create New Bundle</h3>
+      <button type="button" id="close-bundle-form-btn" style="padding:4px 10px;">✕</button>
+    </div>
+    <input type="hidden" id="bundle-edit-index" />
+
+    <div style="display:grid; gap:14px; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));">
+      <div>
+        <label for="bundle-name" style="display:block; margin-bottom:4px;">Bundle Name</label>
+        <input type="text" id="bundle-name" placeholder="1 Hour, 12 Hours, 1 Day, 1 Week..." required style="width:100%; padding:8px; border-radius:6px;" />
+      </div>
+
+      <div>
+        <label for="bundle-minutes" style="display:block; margin-bottom:4px;">Duration (minutes)</label>
+        <input type="number" id="bundle-minutes" value="60" min="1" required style="width:100%; padding:8px; border-radius:6px;" />
+        <small id="bundle-duration-hint" style="display:block; margin-top:4px; opacity:0.8;">1 hour • Min 1 minute.</small>
+      </div>
+
+      <div>
+        <label for="bundle-price" style="display:block; margin-bottom:4px;">Price (TZS)</label>
+        <input type="number" id="bundle-price" value="1000" min="500" step="50" required style="width:100%; padding:8px; border-radius:6px;" />
+        <small style="display:block; margin-top:4px; opacity:0.8;">Minimum: 500 TZS</small>
+      </div>
+
+      <div>
+        <label for="bundle-download" style="display:block; margin-bottom:4px;">Download limit (Mbps)</label>
+        <input type="number" id="bundle-download" placeholder="No limit" min="1" style="width:100%; padding:8px; border-radius:6px;" />
+      </div>
+
+      <div>
+        <label for="bundle-upload" style="display:block; margin-bottom:4px;">Upload limit (Mbps)</label>
+        <input type="number" id="bundle-upload" placeholder="No limit" min="1" style="width:100%; padding:8px; border-radius:6px;" />
+      </div>
+    </div>
+
+    <p style="margin:12px 0; font-size:0.9rem; opacity:0.8;">
+      Limits apply to each new paid client after hotspot authorization. Leaving both empty keeps the existing controller speed policy unchanged.
+    </p>
+
+    <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px; cursor:pointer;">
+      <input type="checkbox" id="bundle-active" checked />
+      <span>Activate bundle immediately</span>
+    </label>
+
+    <div style="display:flex; gap:10px;">
+      <button type="submit" class="btn-primary">Save Bundle</button>
+      <button type="button" id="cancel-bundle-form-btn">Cancel</button>
+    </div>
+  </form>
+
+  <!-- Bundle Cards List -->
+  <div id="bundles-list" style="display:grid; gap:16px; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));"></div>
+</section>
     </main>
   </div>
 
@@ -524,6 +669,326 @@ document.getElementById("device-form")?.addEventListener("submit", (e) => {
 });
 
 renderDevices();
+const STORAGE_KEY_BUNDLES = "wifi_portal_bundles_v1";
+
+function formatDurationLabel(minutes) {
+  const mins = Number(minutes) || 0;
+  if (mins < 60) return `${mins} minute${mins === 1 ? "" : "s"}`;
+  if (mins % 10080 === 0) {
+    const weeks = mins / 10080;
+    return `${weeks} week${weeks === 1 ? "" : "s"}`;
+  }
+  if (mins % 1440 === 0) {
+    const days = mins / 1440;
+    return `${days} day${days === 1 ? "" : "s"}`;
+  }
+  const hours = +(mins / 60).toFixed(2);
+  return `${hours} hour${hours === 1 ? "" : "s"}`;
+}
+
+function getBundles() {
+  const saved = localStorage.getItem(STORAGE_KEY_BUNDLES);
+  if (saved) return JSON.parse(saved);
+  const initial = [
+    { name: "12 Hours", minutes: 720, price: 700, download: "", upload: "", active: true, sales: 0 },
+    { name: "3 Days", minutes: 4320, price: 3000, download: "", upload: "", active: true, sales: 0 },
+    { name: "1 week", minutes: 10080, price: 7000, download: "", upload: "", active: true, sales: 0 }
+  ];
+  localStorage.setItem(STORAGE_KEY_BUNDLES, JSON.stringify(initial));
+  return initial;
+}
+
+function saveBundles(bundles) {
+  localStorage.setItem(STORAGE_KEY_BUNDLES, JSON.stringify(bundles));
+}
+
+function updateDurationHint() {
+  const mins = Number(document.getElementById("bundle-minutes")?.value || 0);
+  const hint = document.getElementById("bundle-duration-hint");
+  if (hint) {
+    hint.textContent = `${formatDurationLabel(mins)} • Min 1 minute.`;
+  }
+}
+
+function renderBundles() {
+  const bundles = getBundles();
+  const listEl = document.getElementById("bundles-list");
+  if (!listEl) return;
+
+  listEl.innerHTML = "";
+  if (bundles.length === 0) {
+    listEl.innerHTML = "<p>No bundles created yet. Click <strong>+ Create Bundle</strong> to add one.</p>";
+    return;
+  }
+
+  bundles.forEach((b, idx) => {
+    const card = document.createElement("div");
+    card.style.cssText =
+      "background:#141c2f; padding:18px; border-radius:12px; border:1px solid rgba(255,255,255,0.08); display:flex; flex-direction:column; justify-content:space-between; gap:12px;";
+    card.innerHTML = `
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:0.85rem; padding:4px 10px; border-radius:999px; font-weight:600; background:${b.active ? "rgba(34,197,94,0.18)" : "rgba(148,163,184,0.18)"}; color:${b.active ? "#4ade80" : "#cbd5e1"};">
+            ● ${b.active ? "Active" : "Inactive"}
+          </span>
+          <small style="opacity:0.75;">${b.sales || 0} sales this month</small>
+        </div>
+        <h3 style="margin:0 0 4px;">${b.name}</h3>
+        <div style="opacity:0.8; margin-bottom:10px;">🕒 ${formatDurationLabel(b.minutes)} (${b.minutes} mins)</div>
+        <div style="font-size:1.5rem; font-weight:700; margin-bottom:12px;">${Number(b.price).toLocaleString()} <small style="font-size:0.9rem;">TZS</small></div>
+        <div style="display:flex; justify-content:space-between; padding:4px 0; border-top:1px solid rgba(255,255,255,0.08);">
+          <span>↓ Download</span>
+          <strong>${b.download ? b.download + " Mbps" : "No limit"}</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding:4px 0;">
+          <span>↑ Upload</span>
+          <strong>${b.upload ? b.upload + " Mbps" : "No limit"}</strong>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button type="button" class="edit-bundle-btn" data-idx="${idx}" style="flex:1;">Edit</button>
+        <button type="button" class="toggle-bundle-btn" data-idx="${idx}" style="flex:1;">${b.active ? "Deactivate" : "Activate"}</button>
+        <button type="button" class="del-bundle-btn" data-idx="${idx}">Delete</button>
+      </div>
+    `;
+    listEl.appendChild(card);
+  });
+
+  listEl.querySelectorAll(".edit-bundle-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.idx);
+      const b = getBundles()[idx];
+      document.getElementById("bundle-form-title").textContent = "Edit Bundle";
+      document.getElementById("bundle-edit-index").value = idx;
+      document.getElementById("bundle-name").value = b.name;
+      document.getElementById("bundle-minutes").value = b.minutes;
+      document.getElementById("bundle-price").value = b.price;
+      document.getElementById("bundle-download").value = b.download || "";
+      document.getElementById("bundle-upload").value = b.upload || "";
+      document.getElementById("bundle-active").checked = Boolean(b.active);
+      updateDurationHint();
+      document.getElementById("bundle-form").style.display = "block";
+    });
+  });
+
+  listEl.querySelectorAll(".toggle-bundle-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.idx);
+      const list = getBundles();
+      list[idx].active = !list[idx].active;
+      saveBundles(list);
+      renderBundles();
+    });
+  });
+
+  listEl.querySelectorAll(".del-bundle-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.idx);
+      saveBundles(getBundles().filter((_, i) => i !== idx));
+      renderBundles();
+    });
+  });
+}
+
+document.getElementById("bundle-minutes")?.addEventListener("input", updateDurationHint);
+
+document.getElementById("toggle-bundle-form-btn")?.addEventListener("click", () => {
+  document.getElementById("bundle-form-title").textContent = "Create New Bundle";
+  document.getElementById("bundle-edit-index").value = "";
+  document.getElementById("bundle-name").value = "";
+  document.getElementById("bundle-minutes").value = 60;
+  document.getElementById("bundle-price").value = 1000;
+  document.getElementById("bundle-download").value = "";
+  document.getElementById("bundle-upload").value = "";
+  document.getElementById("bundle-active").checked = true;
+  updateDurationHint();
+  document.getElementById("bundle-form").style.display = "block";
+});
+
+["cancel-bundle-form-btn", "close-bundle-form-btn"].forEach((id) => {
+  document.getElementById(id)?.addEventListener("click", () => {
+    document.getElementById("bundle-form").style.display = "none";
+  });
+});
+
+document.getElementById("bundle-form")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const list = getBundles();
+  const editIdx = document.getElementById("bundle-edit-index").value;
+  const item = {
+    name: document.getElementById("bundle-name").value.trim(),
+    minutes: Math.max(1, Number(document.getElementById("bundle-minutes").value)),
+    price: Math.max(500, Number(document.getElementById("bundle-price").value)),
+    download: document.getElementById("bundle-download").value.trim(),
+    upload: document.getElementById("bundle-upload").value.trim(),
+    active: document.getElementById("bundle-active").checked,
+    sales: editIdx !== "" ? list[Number(editIdx)].sales || 0 : 0
+  };
+
+  if (editIdx !== "") {
+    list[Number(editIdx)] = item;
+  } else {
+    list.push(item);
+  }
+
+  saveBundles(list);
+  document.getElementById("bundle-form").style.display = "none";
+  renderBundles();
+});
+
+renderBundles();
+const STORAGE_KEY_REVENUE = "wifi_portal_revenue_v1";
+
+function formatTzs(amount) {
+  return `${Number(amount || 0).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })} TZS`;
+}
+
+function getRevenueState() {
+  const saved = localStorage.getItem(STORAGE_KEY_REVENUE);
+  if (saved) return JSON.parse(saved);
+  const initial = {
+    totalEarned: 987988,
+    availableNow: 48044,
+    totalWithdrawn: 939944,
+    history: [
+      {
+        id: "tx-1",
+        amount: 100000,
+        status: "Completed",
+        requestedText: "Requested 25 Nov 2026 at 00:05 • CRDB • 0152000TV8F00",
+        processedText: "Processed 26 Nov 2026 at 10:16",
+        note: "This payout has been completed and sent to the saved withdrawal account."
+      },
+      {
+        id: "tx-2",
+        amount: 100000,
+        status: "Completed",
+        requestedText: "Requested 8 Nov 2026 at 10:29 • CRDB • 0152000TV8F00",
+        processedText: "Processed 9 Nov 2026 at 11:10",
+        note: "This payout has been completed and sent to the saved withdrawal account."
+      },
+      {
+        id: "tx-3",
+        amount: 16000,
+        status: "Completed",
+        requestedText: "Requested 1 Nov 2026 at 14:20 • CRDB • 0152000TV8F00",
+        processedText: "Processed 2 Nov 2026 at 09:05",
+        note: "This payout has been completed and sent to the saved withdrawal account."
+      }
+    ]
+  };
+  localStorage.setItem(STORAGE_KEY_REVENUE, JSON.stringify(initial));
+  return initial;
+}
+
+function saveRevenueState(state) {
+  localStorage.setItem(STORAGE_KEY_REVENUE, JSON.stringify(state));
+}
+
+function renderRevenue() {
+  const state = getRevenueState();
+  document.getElementById("rev-total-earned").textContent = formatTzs(state.totalEarned);
+  document.getElementById("rev-available-now").textContent = formatTzs(state.availableNow);
+  document.getElementById("rev-total-withdrawn").textContent = formatTzs(state.totalWithdrawn);
+
+  const listEl = document.getElementById("withdrawal-activity-list");
+  if (!listEl) return;
+  listEl.innerHTML = "";
+
+  if (!state.history || state.history.length === 0) {
+    listEl.innerHTML = "<p style='opacity:0.75;'>No withdrawal activity records left.</p>";
+    return;
+  }
+
+  state.history.forEach((tx, idx) => {
+    const isCompleted = tx.status === "Completed";
+    const card = document.createElement("div");
+    card.style.cssText =
+      "background:#0d1322; padding:14px; border-radius:10px; border:1px solid rgba(255,255,255,0.08);";
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <strong style="font-size:1.15rem;">${formatTzs(tx.amount)}</strong>
+          <span style="padding:3px 10px; border-radius:999px; font-size:0.8rem; font-weight:600; background:${isCompleted ? "rgba(34,197,94,0.18)" : "rgba(250,204,21,0.18)"}; color:${isCompleted ? "#4ade80" : "#facc15"};">
+            ${tx.status}
+          </span>
+        </div>
+        <button type="button" class="delete-tx-btn" data-idx="${idx}">Delete</button>
+      </div>
+      <div style="font-size:0.88rem; opacity:0.8; margin-top:6px;">${tx.requestedText}</div>
+      <div style="font-size:0.88rem; opacity:0.8; margin-top:4px;">${tx.processedText}</div>
+      <div style="margin-top:10px; padding:10px; border-radius:8px; background:rgba(16,185,129,0.08); font-size:0.88rem;">
+        ✓ <strong>Latest update:</strong> ${tx.note}
+      </div>
+    `;
+    listEl.appendChild(card);
+  });
+
+  listEl.querySelectorAll(".delete-tx-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.idx);
+      const current = getRevenueState();
+      current.history.splice(idx, 1);
+      saveRevenueState(current);
+      renderRevenue();
+    });
+  });
+}
+
+document.getElementById("delete-completed-btn")?.addEventListener("click", () => {
+  const current = getRevenueState();
+  current.history = current.history.filter((tx) => tx.status !== "Completed");
+  saveRevenueState(current);
+  renderRevenue();
+});
+
+["refresh-revenue-btn", "refresh-activity-btn"].forEach((id) => {
+  document.getElementById(id)?.addEventListener("click", renderRevenue);
+});
+
+document.getElementById("toggle-withdraw-form-btn")?.addEventListener("click", () => {
+  const state = getRevenueState();
+  document.getElementById("withdraw-amount").value = state.availableNow > 0 ? state.availableNow : 1000;
+  document.getElementById("withdraw-form").style.display = "block";
+});
+
+document.getElementById("cancel-withdraw-form-btn")?.addEventListener("click", () => {
+  document.getElementById("withdraw-form").style.display = "none";
+});
+
+document.getElementById("withdraw-form")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const amount = Number(document.getElementById("withdraw-amount").value);
+  const account = document.getElementById("withdraw-account").value.trim();
+  const state = getRevenueState();
+
+  if (amount <= 0 || amount > state.availableNow) {
+    alert("Enter an amount up to Available Now.");
+    return;
+  }
+
+  state.availableNow = +(state.availableNow - amount).toFixed(2);
+  state.totalWithdrawn = +(state.totalWithdrawn + amount).toFixed(2);
+  const nowStr = new Date().toLocaleString();
+  state.history.unshift({
+    id: "tx-" + Date.now(),
+    amount,
+    status: "Completed",
+    requestedText: `Requested ${nowStr} • ${account}`,
+    processedText: `Processed ${nowStr}`,
+    note: "This payout has been completed and sent to the saved withdrawal account."
+  });
+
+  saveRevenueState(state);
+  document.getElementById("withdraw-form").style.display = "none";
+  renderRevenue();
+});
+
+renderRevenue();
     document.querySelectorAll('.nav-item[data-section]').forEach((link) => {
   link.addEventListener('click', (e) => {
     e.preventDefault();

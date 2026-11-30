@@ -851,35 +851,10 @@ function getRevenueState() {
   const saved = localStorage.getItem(STORAGE_KEY_REVENUE);
   if (saved) return JSON.parse(saved);
   const initial = {
-    totalEarned: 987988,
-    availableNow: 48044,
-    totalWithdrawn: 939944,
-    history: [
-      {
-        id: "tx-1",
-        amount: 100000,
-        status: "Completed",
-        requestedText: "Requested 25 Nov 2026 at 00:05 • CRDB • 0152000TV8F00",
-        processedText: "Processed 26 Nov 2026 at 10:16",
-        note: "This payout has been completed and sent to the saved withdrawal account."
-      },
-      {
-        id: "tx-2",
-        amount: 100000,
-        status: "Completed",
-        requestedText: "Requested 8 Nov 2026 at 10:29 • CRDB • 0152000TV8F00",
-        processedText: "Processed 9 Nov 2026 at 11:10",
-        note: "This payout has been completed and sent to the saved withdrawal account."
-      },
-      {
-        id: "tx-3",
-        amount: 16000,
-        status: "Completed",
-        requestedText: "Requested 1 Nov 2026 at 14:20 • CRDB • 0152000TV8F00",
-        processedText: "Processed 2 Nov 2026 at 09:05",
-        note: "This payout has been completed and sent to the saved withdrawal account."
-      }
-    ]
+    totalEarned: 0,
+    availableNow: 0,
+    totalWithdrawn: 0,
+    history: []
   };
   localStorage.setItem(STORAGE_KEY_REVENUE, JSON.stringify(initial));
   return initial;
@@ -889,23 +864,68 @@ function saveRevenueState(state) {
   localStorage.setItem(STORAGE_KEY_REVENUE, JSON.stringify(state));
 }
 
+function syncDashboardAvailableBalance(availableNow) {
+  const dashBalanceEl = document.getElementById("total-revenue");
+  if (dashBalanceEl) {
+    dashBalanceEl.textContent = `${Math.round(Number(availableNow || 0)).toLocaleString()} TZS`;
+  }
+}
+
+function recordCustomerPayment(amount, bundleName = "Bundle", customerRef = "") {
+  const paidAmount = Number(amount || 0);
+  if (paidAmount <= 0) return;
+
+  const state = getRevenueState();
+  state.totalEarned = +(Number(state.totalEarned || 0) + paidAmount).toFixed(2);
+  state.availableNow = +(Number(state.availableNow || 0) + paidAmount).toFixed(2);
+  state.history.unshift({
+    id: "pay-" + Date.now(),
+    type: "Payment",
+    amount: paidAmount,
+    status: "Paid",
+    requestedText: `Paid ${new Date().toLocaleString()} • ${bundleName}${customerRef ? " • " + customerRef : ""}`,
+    processedText: "Credited to Available Now & Total Earned",
+    note: "Customer payment added to Total Earned and Available Now."
+  });
+
+  saveRevenueState(state);
+  renderRevenue();
+}
+
 function renderRevenue() {
   const state = getRevenueState();
-  document.getElementById("rev-total-earned").textContent = formatTzs(state.totalEarned);
-  document.getElementById("rev-available-now").textContent = formatTzs(state.availableNow);
-  document.getElementById("rev-total-withdrawn").textContent = formatTzs(state.totalWithdrawn);
+  const earned = Number(state.totalEarned || 0);
+  const available = Number(state.availableNow || 0);
+  const withdrawn = Number(state.totalWithdrawn || 0);
+
+  const earnedEl = document.getElementById("rev-total-earned");
+  const availableEl = document.getElementById("rev-available-now");
+  const withdrawnEl = document.getElementById("rev-total-withdrawn");
+
+  if (earnedEl) earnedEl.textContent = formatTzs(earned);
+  if (availableEl) availableEl.textContent = formatTzs(available);
+  if (withdrawnEl) withdrawnEl.textContent = formatTzs(withdrawn);
+  syncDashboardAvailableBalance(available);
 
   const listEl = document.getElementById("withdrawal-activity-list");
   if (!listEl) return;
   listEl.innerHTML = "";
 
   if (!state.history || state.history.length === 0) {
-    listEl.innerHTML = "<p style='opacity:0.75;'>No withdrawal activity records left.</p>";
+    listEl.innerHTML = "<p style='opacity:0.75;'>No activity records yet.</p>";
     return;
   }
 
   state.history.forEach((tx, idx) => {
     const isCompleted = tx.status === "Completed";
+    const isPaid = tx.status === "Paid";
+    const badgeBg = isCompleted
+      ? "rgba(34,197,94,0.18)"
+      : isPaid
+      ? "rgba(56,189,248,0.18)"
+      : "rgba(250,204,21,0.18)";
+    const badgeColor = isCompleted ? "#4ade80" : isPaid ? "#38bdf8" : "#facc15";
+
     const card = document.createElement("div");
     card.style.cssText =
       "background:#0d1322; padding:14px; border-radius:10px; border:1px solid rgba(255,255,255,0.08);";
@@ -913,7 +933,7 @@ function renderRevenue() {
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
           <strong style="font-size:1.15rem;">${formatTzs(tx.amount)}</strong>
-          <span style="padding:3px 10px; border-radius:999px; font-size:0.8rem; font-weight:600; background:${isCompleted ? "rgba(34,197,94,0.18)" : "rgba(250,204,21,0.18)"}; color:${isCompleted ? "#4ade80" : "#facc15"};">
+          <span style="padding:3px 10px; border-radius:999px; font-size:0.8rem; font-weight:600; background:${badgeBg}; color:${badgeColor};">
             ${tx.status}
           </span>
         </div>
@@ -952,31 +972,44 @@ document.getElementById("delete-completed-btn")?.addEventListener("click", () =>
 
 document.getElementById("toggle-withdraw-form-btn")?.addEventListener("click", () => {
   const state = getRevenueState();
-  document.getElementById("withdraw-amount").value = state.availableNow > 0 ? state.availableNow : 1000;
-  document.getElementById("withdraw-form").style.display = "block";
+  if (Number(state.availableNow || 0) <= 0) {
+    alert("Available Now is 0.00 TZS.");
+    return;
+  }
+  const amountInput = document.getElementById("withdraw-amount");
+  if (amountInput) {
+    amountInput.max = state.availableNow;
+    amountInput.value = state.availableNow;
+  }
+  const formEl = document.getElementById("withdraw-form");
+  if (formEl) formEl.style.display = "block";
 });
 
 document.getElementById("cancel-withdraw-form-btn")?.addEventListener("click", () => {
-  document.getElementById("withdraw-form").style.display = "none";
+  const formEl = document.getElementById("withdraw-form");
+  if (formEl) formEl.style.display = "none";
 });
 
 document.getElementById("withdraw-form")?.addEventListener("submit", (e) => {
   e.preventDefault();
-  const amount = Number(document.getElementById("withdraw-amount").value);
-  const account = document.getElementById("withdraw-account").value.trim();
+  const withdrawAmount = Number(document.getElementById("withdraw-amount")?.value || 0);
+  const account = (document.getElementById("withdraw-account")?.value || "").trim();
   const state = getRevenueState();
+  const currentAvailable = Number(state.availableNow || 0);
 
-  if (amount <= 0 || amount > state.availableNow) {
+  if (withdrawAmount <= 0 || withdrawAmount > currentAvailable) {
     alert("Enter an amount up to Available Now.");
     return;
   }
 
-  state.availableNow = +(state.availableNow - amount).toFixed(2);
-  state.totalWithdrawn = +(state.totalWithdrawn + amount).toFixed(2);
+  state.availableNow = +(currentAvailable - withdrawAmount).toFixed(2);
+  state.totalWithdrawn = +(Number(state.totalWithdrawn || 0) + withdrawAmount).toFixed(2);
+
   const nowStr = new Date().toLocaleString();
   state.history.unshift({
     id: "tx-" + Date.now(),
-    amount,
+    type: "Withdrawal",
+    amount: withdrawAmount,
     status: "Completed",
     requestedText: `Requested ${nowStr} • ${account}`,
     processedText: `Processed ${nowStr}`,
@@ -984,7 +1017,8 @@ document.getElementById("withdraw-form")?.addEventListener("submit", (e) => {
   });
 
   saveRevenueState(state);
-  document.getElementById("withdraw-form").style.display = "none";
+  const formEl = document.getElementById("withdraw-form");
+  if (formEl) formEl.style.display = "none";
   renderRevenue();
 });
 

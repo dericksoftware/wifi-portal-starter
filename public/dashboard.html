@@ -87,20 +87,17 @@
             <strong>0</strong>
           </div>
         </div>
-      </section>
+      <section id="sites" class="view-section" style="display:none;">
+  <h2>Sites Management</h2>
+  <p>Manage your hotspot sites and locations.</p>
+  <div id="sites-list"></div>
+</section>
 
-      <!-- Bottom Panels -->
-      <section class="bottom-grid">
-        <div class="data-panel">
-          <h3>Pending Authorizations</h3>
-          <p class="empty-state">No pending authorizations right now.</p>
-        </div>
-
-        <div class="data-panel">
-          <h3>Active Connections (<span id="list-count">0</span>)</h3>
-          <ul id="client-list" class="client-list"></ul>
-        </div>
-      </section>
+<section id="devices" class="view-section" style="display:none;">
+  <h2>Devices</h2>
+  <p>Manage your connected routers and access points.</p>
+  <div id="devices-list"></div>
+</section>
     </main>
   </div>
 
@@ -133,6 +130,18 @@
     }
 
     loadDashboard();
+    document.querySelectorAll('.nav-item[data-section]').forEach((link) => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const targetId = link.dataset.section;
+    document.querySelectorAll('.nav-item[data-section]').forEach((nav) => {
+      nav.classList.toggle('active', nav === link);
+    });
+    document.querySelectorAll('.view-section').forEach((sec) => {
+      sec.style.display = sec.id === targetId ? 'block' : 'none';
+    });
+  });
+});
   </script>
 </body>
 </html>
